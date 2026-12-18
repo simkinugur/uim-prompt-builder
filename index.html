@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UIM & AI Prompt Builder — UIM Tasarım v1.0</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0f1115;
+      --bg-card: rgba(24, 27, 33, 0.88);
+      --bg-elev: #20242c;
+      --bg-input: #14171d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f5;
+      --text-muted: #9aa3b2;
+      --accent: #e5a93c;
+      --accent-soft: rgba(229, 169, 60, 0.16);
+      --accent-text: #111317;
+      --danger: #e06c75;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="espresso"] {
+      --bg: #171412;
+      --bg-card: rgba(34, 29, 26, 0.9);
+      --bg-elev: #2c2521;
+      --bg-input: #1d1916;
+      --border: rgba(240, 224, 208, 0.09);
+      --border-strong: rgba(240, 224, 208, 0.18);
+      --text: #f3eae1;
+      --text-muted: #b09e8f;
+      --accent: #d4845a;
+      --accent-soft: rgba(212, 132, 90, 0.18);
+      --accent-text: #171412;
+      --danger: #d96b6b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="minimal"] {
+      --bg: #f5f4f0;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-elev: #efede7;
+      --bg-input: #faf9f6;
+      --border: rgba(24, 24, 27, 0.09);
+      --border-strong: rgba(24, 24, 27, 0.18);
+      --text: #18181b;
+      --text-muted: #6b7280;
+      --accent: #1f2937;
+      --accent-soft: rgba(31, 41, 55, 0.1);
+      --accent-text: #ffffff;
+      --danger: #b91c1c;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-switcher, .lang-switcher {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn, .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn.active, .lang-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .designer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      font-size: 12px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .version-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 60px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .layers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .layer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .layer-card.ready-card {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft), transparent 120%), var(--bg-card);
+    }
+
+    .layer-card:hover { border-color: var(--border-strong); }
+    .layer-card.ready-card:hover { border-color: var(--accent); }
+
+    .layer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .layer-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layer-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .layer-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .group-btn, .tag-btn, .ready-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .group-btn:hover, .tag-btn:hover, .ready-btn:hover { border-color: var(--border-strong); }
+
+    .group-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tag-btn.selected, .ready-btn.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.65;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .icon-btn:hover { opacity: 1; }
+    .icon-btn.del:hover { color: var(--danger); }
+
+    .add-btn {
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .add-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .temp-input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .temp-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.65;
+      font-style: italic;
+    }
+
+    .temp-input:focus { border-color: var(--accent); }
+
+    .output-panel {
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .output-panel.top-ready-panel {
+      margin-top: 10px;
+      border-color: var(--accent);
+    }
+
+    .output-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .output-box {
+      width: 100%;
+      min-height: 155px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      outline: none;
+    }
+
+    .output-box.editing {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .format-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .format-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .action-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fmt-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .fmt-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-action-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .icon-action-btn.primary:hover { filter: brightness(1.06); color: var(--accent-text); }
+
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar h3 { margin: 0; font-size: 14px; }
+    .save-row { display: flex; flex-direction: column; gap: 8px; }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .saved-item-info { min-width: 0; flex: 1; }
+    .saved-item-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .saved-item-meta { font-size: 10.5px; color: var(--text-muted); }
+
+    .saved-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .saved-icon-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .saved-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .saved-icon-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+    .library-io {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .neg-wrap { margin-top: 12px; }
+    .edit-note {
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 6px;
+      display: none;
+    }
+    .edit-note.show { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="appBrand">UIM & AI Prompt Builder</span>
+    </div>
+    <div class="header-right">
+      <div class="lang-switcher" role="group" aria-label="Language / Dil">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn active" data-lang="tr">TR</button>
+      </div>
+      <div class="theme-switcher" role="group" aria-label="Theme / Tema">
+        <button class="theme-btn active" data-set-theme="dark" id="themeDarkBtn">Koyu Stüdyo</button>
+        <button class="theme-btn" data-set-theme="espresso" id="themeEspressoBtn">Espresso</button>
+        <button class="theme-btn" data-set-theme="minimal" id="themeMinimalBtn">Minimalist</button>
+      </div>
+      <div class="designer-badge">
+        <span id="designerText">UIM Tasarım</span>
+        <span class="version-pill">v1.0</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <!-- 0. Ready Prompt Katmanı -->
+      <div class="layer-card ready-card" style="margin-bottom:12px;">
+        <div class="layer-head">
+          <div class="layer-title">
+            <span class="layer-num">0</span>
+            <span>Ready Prompt</span>
+            <span class="layer-sub" id="readySub">(Sadece seçim — düzenleme ve silme aşağıdan yapılır)</span>
+          </div>
+          <button class="icon-btn" id="closeReadyBtn" style="display:none;font-size:13px;" title="Kapat / Close">×</button>
+        </div>
+        <div class="chip-row" id="readyPromptRow" style="margin-bottom:0;"></div>
+
+        <div class="output-panel top-ready-panel" id="readyOutputPanel" style="display:none;">
+          <div class="output-label">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span id="readyOutputTitle">Ready Prompt</span>
+              <span id="readyModelHint" style="font-weight:500;"></span>
+            </div>
+            <div class="lang-switcher" role="group" aria-label="Ready Output Language">
+              <button class="lang-btn" data-lang="en">EN</button>
+              <button class="lang-btn active" data-lang="tr">TR</button>
+            </div>
+          </div>
+
+          <textarea class="output-box" id="readyOutputBox" readonly></textarea>
+
+          <div class="neg-wrap" id="readyNegWrap" style="display:none;">
+            <div class="output-label">
+              <span id="readyNegTitle">Negatif Prompt (Açık Kaynak / UIM)</span>
+              <button class="fmt-btn" id="readyCopyNegBtn">📋 Negatif</button>
+            </div>
+            <div class="output-box" style="min-height:60px;" id="readyNegBox">blurry, lowres, cartoon, illustration, watermark, text, distorted lines, oversaturated, plastic look, messy architecture</div>
+          </div>
+
+          <div class="format-bar">
+            <div class="format-tabs" id="readyFormatTabs">
+              <button class="fmt-btn active" data-rfmt="plain" id="rfmtPlain">Düz Yazı (Paragraf)</button>
+              <button class="fmt-btn" data-rfmt="readable" id="rfmtReadable">Okunabilir Etiketli</button>
+              <button class="fmt-btn" data-rfmt="xml">XML</button>
+              <button class="fmt-btn" data-rfmt="json">JSON</button>
+              <button class="fmt-btn" data-rfmt="yaml">YAML</button>
+              <button class="fmt-btn" data-rfmt="md">Markdown</button>
+              <button class="fmt-btn" data-rfmt="tags" id="rfmtTags">Etiket + Ağırlık</button>
+            </div>
+            <div class="action-icons">
+              <button class="icon-action-btn" id="readyLoadToBuilderBtn">↙ Düzenleyiciye Al</button>
+              <button class="icon-action-btn primary" id="readyCopyBtn" title="Copy / Kopyala">📋</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1–9 Katmanlar -->
+      <div class="layers" id="layersContainer"></div>
+
+      <!-- Alt Çıktı Paneli -->
+      <div class="output-panel">
+        <div class="output-label">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="outputTitle">Pozitif Prompt Çıktısı</span>
+            <span id="modelHint" style="font-weight:500;"></span>
+          </div>
+          <div class="lang-switcher" role="group" aria-label="Output Language">
+            <button class="lang-btn" data-lang="en">EN</button>
+            <button class="lang-btn active" data-lang="tr">TR</button>
+          </div>
+        </div>
+
+        <textarea class="output-box" id="outputBox" readonly></textarea>
+        <div class="edit-note" id="editNote"></div>
+
+        <div class="neg-wrap" id="negWrap" style="display:none;">
+          <div class="output-label">
+            <span id="negTitle">Negatif Prompt (Açık Kaynak / UIM)</span>
+            <button class="fmt-btn" id="copyNegBtn">📋 Negatif</button>
+          </div>
+          <div class="output-box" style="min-height:60px;" id="negBox">blurry, lowres, cartoon, illustration, watermark, text, distorted lines, oversaturated, plastic look, messy architecture</div>
+        </div>
+
+        <div class="format-bar">
+          <div class="format-tabs" id="formatTabs">
+            <button class="fmt-btn active" data-fmt="plain" id="fmtPlain">Düz Yazı (Paragraf)</button>
+            <button class="fmt-btn" data-fmt="readable" id="fmtReadable">Okunabilir Etiketli</button>
+            <button class="fmt-btn" data-fmt="xml">XML</button>
+            <button class="fmt-btn" data-fmt="json">JSON</button>
+            <button class="fmt-btn" data-fmt="yaml">YAML</button>
+            <button class="fmt-btn" data-fmt="md">Markdown</button>
+            <button class="fmt-btn" data-fmt="tags" id="fmtTags">Etiket + Ağırlık</button>
+          </div>
+          <div class="action-icons">
+            <button class="icon-action-btn" id="editToggleBtn">✎ Edit</button>
+            <button class="icon-action-btn primary" id="copyBtn" title="Copy / Kopyala">📋</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <h3 id="sidebarTitle">Kayıtlı Promptlarım</h3>
+      <div class="save-row">
+        <input class="temp-input" id="presetName" style="margin-top:0;font-style:normal;" />
+        <div style="display:flex;gap:6px;">
+          <button class="primary-btn" id="saveNewBtn" style="flex:1;">Kaydet</button>
+          <button class="secondary-btn" id="updateBtn" style="flex:1;display:none;">Güncelle</button>
+        </div>
+      </div>
+      <div class="saved-list" id="savedList"></div>
+      <div class="library-io">
+        <button class="secondary-btn" id="exportBtn" style="flex:1;font-size:11.5px;">⬇ Dışa Aktar</button>
+        <button class="secondary-btn" id="importBtn" style="flex:1;font-size:11.5px;">⬆ İçe Aktar</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast">Hazır</div>
+
+  <script>
+    const UI_TEXT = {
+      tr: {
+        brand: "UIM & AI Prompt Builder",
+        designer: "UIM Tasarım",
+        themes: { dark: "Koyu Stüdyo", espresso: "Espresso", minimal: "Minimalist" },
+        readySub: "(Sadece seçim — düzenleme ve silme aşağıdan yapılır)",
+        readyEmpty: "Henüz hazır prompt yok. Sağ panelden kaydedebilirsin.",
+        readyLoadBtn: "↙ Düzenleyiciye Al",
+        placeholder: "Bu girdi geçicidir. Kalıcı girdi için + butonundan giriş yapın",
+        outputTitle: "Pozitif Prompt Çıktısı",
+        negTitle: "Negatif Prompt (Açık Kaynak / UIM)",
+        copyNeg: "📋 Negatif",
+        edit: "✎ Düzenle",
+        done: "✓ Bitti",
+        copyTitle: "Kopyala",
+        editNote: "Düzenleme modu açık: Değişiklikler geçerli dile kaydedilir ve TR ↔ EN geçişinde eşleştirilir.",
+        fmtPlain: "Düz Yazı (Paragraf)",
+        fmtReadable: "Okunabilir Etiketli",
+        fmtTags: "Etiket + Ağırlık",
+        sidebarTitle: "Kayıtlı Promptlarım",
+        presetPlaceholder: "Prompt adı (ör: Kışın Cam Ev)",
+        save: "Kaydet",
+        update: "Güncelle",
+        export: "⬇ Dışa Aktar",
+        import: "⬆ İçe Aktar",
+        noSaved: "Henüz kayıtlı prompt yok.",
+        load: "Yükle",
+        rename: "Düzenle",
+        share: "Paylaş",
+        del: "Sil",
+        addGroup: "+ Ana Konu",
+        editGroupTitle: "Ana konuyu düzenle",
+        delGroupTitle: "Ana konuyu sil",
+        addTagTitle: "Kalıcı etiket ekle",
+        delTagTitle: "Alt etiketi sil",
+        emptyPrompt: "Seçim yaparak prompt oluşturmaya başlayın...",
+        openHint: (m) => `Açık Kaynak (${m}) · Negatif aktif`,
+        closedHint: (m) => `Kapalı Kaynak (${m}) · Negatif yok`,
+        promptEditGroup: "Ana konu adını düzenle:",
+        promptNewGroup: (t) => `${t} için yeni ana konu adı:`,
+        promptNewTag: (g) => `"${g}" altına kalıcı etiket ekle:`,
+        promptRenamePreset: "Prompt adını düzenle:",
+        confirmDelGroup: (g) => `"${g}" ana konusunu silmek istediğine emin misin?`,
+        confirmDelPreset: (p) => `"${p}" kaydını silmek istediğine emin misin?`,
+        toastCopied: "Prompt kopyalandı",
+        toastNegCopied: "Negatif kopyalandı",
+        toastSaved: "Prompt kaydedildi (0. Ready Prompt'a eklendi)",
+        toastUpdated: "Kayıt güncellendi",
+        toastLoaded: "Prompt düzenleyiciye yüklendi",
+        toastRenamed: "Prompt adı güncellendi",
+        toastShared: "Paylaşım için panoya kopyalandı",
+        toastDeleted: "Kayıt silindi",
+        toastGroupDeleted: "Ana konu silindi",
+        toastTagDeleted: "Etiket silindi",
+        toastMinGroup: "En az 1 ana konu kalmalı",
+        toastExported: "Kütüphane indirildi",
+        toastImported: "Kütüphane içe aktarıldı",
+        invalidJson: "Geçersiz JSON dosyası."
+      },
+      en: {
+        brand: "UIM & AI Prompt Builder",
+        designer: "UIM Design",
+        themes: { dark: "Dark Studio", espresso: "Espresso", minimal: "Minimalist" },
+        readySub: "(Select only — edit and delete from the library panel)",
+        readyEmpty: "No ready prompts yet. Save one from the library panel.",
+        readyLoadBtn: "↙ Load to Builder",
+        placeholder: "This input is temporary. Use the + button to add permanently",
+        outputTitle: "Positive Prompt Output",
+        negTitle: "Negative Prompt (Open Source / UIM)",
+        copyNeg: "📋 Negative",
+        edit: "✎ Edit",
+        done: "✓ Done",
+        copyTitle: "Copy",
+        editNote: "Edit mode is active: Changes are saved to the active language and synced on EN ↔ TR toggle.",
+        fmtPlain: "Plain Text (Paragraph)",
+        fmtReadable: "Readable Labeled",
+        fmtTags: "Tags + Weight",
+        sidebarTitle: "Saved Prompts",
+        presetPlaceholder: "Prompt name (e.g. Glass Cabin)",
+        save: "Save",
+        update: "Update",
+        export: "⬇ Export",
+        import: "⬆ Import",
+        noSaved: "No saved prompts yet.",
+        load: "Load",
+        rename: "Rename",
+        share: "Share",
+        del: "Delete",
+        addGroup: "+ Category",
+        editGroupTitle: "Edit category",
+        delGroupTitle: "Delete category",
+        addTagTitle: "Add permanent tag",
+        delTagTitle: "Delete tag",
+        emptyPrompt: "Select options above to start building your prompt...",
+        openHint: (m) => `Open Source (${m}) · Negative enabled`,
+        closedHint: (m) => `Closed Source (${m}) · No negative prompt`,
+        promptEditGroup: "Edit category name:",
+        promptNewGroup: (t) => `New category name for ${t}:`,
+        promptNewTag: (g) => `Add permanent tag under "${g}":`,
+        promptRenamePreset: "Rename prompt:",
+        confirmDelGroup: (g) => `Are you sure you want to delete "${g}"?`,
+        confirmDelPreset: (p) => `Are you sure you want to delete "${p}"?`,
+        toastCopied: "Prompt copied",
+        toastNegCopied: "Negative prompt copied",
+        toastSaved: "Prompt saved (added to 0. Ready Prompt)",
+        toastUpdated: "Prompt updated",
+        toastLoaded: "Prompt loaded into builder",
+        toastRenamed: "Prompt renamed",
+        toastShared: "Copied to clipboard for sharing",
+        toastDeleted: "Prompt deleted",
+        toastGroupDeleted: "Category deleted",
+        toastTagDeleted: "Tag deleted",
+        toastMinGroup: "At least 1 category must remain",
+        toastExported: "Library exported",
+        toastImported: "Library imported",
+        invalidJson: "Invalid JSON file."
+      }
+    };
+
+    const LAYER_META_EN = {
+      model: { title: "Model Type", sub: "Defines output format" },
+      scene: { title: "Scene & Location", sub: "scene" },
+      style_mood: { title: "Style & Emotional Tone", sub: "style & mood" },
+      focal_points: { title: "Key Elements / Focal Points", sub: "2–4 elements" },
+      materials: { title: "Materials & Textures", sub: "materials & textures" },
+      lighting: { title: "Lighting & Atmosphere", sub: "lighting & mood" },
+      camera: { title: "Camera & Perspective", sub: "camera & lens" },
+      quality: { title: "Render Quality & Style", sub: "rendering style" },
+      extra: { title: "Extra / Custom Class", sub: "color, era, season, etc." }
+    };
+
+    const GROUP_NAME_EN = {
+      "Kapalı Kaynak (Negatif Yok)": "Closed Source (No Negative)",
+      "Açık Kaynak / UIM (Negatif Var)": "Open Source / UIM (With Negative)",
+      "Doğa": "Nature", "Şehir": "City", "İç Mekan": "Interior",
+      "Sıcak & Huzurlu": "Cozy & Warm", "Minimalist & Modern": "Minimalist & Modern", "Dramatik & Karanlık": "Dramatic & Dark",
+      "Mimari Yapı": "Architecture", "Mobilya": "Furniture", "Dış Mekan Öğesi": "Exterior Element",
+      "Taş & Beton": "Stone & Concrete", "Ahşap": "Wood", "Metal & Tekstil": "Metal & Textile",
+      "Doğal Gün Işığı": "Natural Daylight", "Gece & Yapay Işık": "Night & Artificial", "Hava Olayları": "Weather",
+      "Geniş Plan": "Wide Shot", "Standart / Portre": "Standard / Portrait", "Dramatik / Detay": "Dramatic / Detail",
+      "Gerçekçi Fotoğraf": "Realistic Photo", "Sinematik": "Cinematic", "3D / Eskiz": "3D / Sketch",
+      "Renk Paleti": "Color Palette", "Dönem / Çağ": "Era / Period", "Mevsim": "Season"
+    };
+
+    const EN_TO_TR = {
+      "snow-covered pine forest": "karlı çam ormanı", "mountain cliffside": "dağ yamacı",
+      "quiet lakeside": "sakin göl kıyısı", "desert canyon": "çöl kanyonu",
+      "rainy Tokyo street": "yağmurlu Tokyo sokağı", "historic European square": "tarihi Avrupa meydanı",
+      "modern rooftop terrace": "modern çatı terası", "minimalist living room": "minimalist salon",
+      "double-height loft": "yüksek tavanlı loft", "warm wooden cafe": "sıcak ahşap kafe",
+      "cozy minimalist": "sıcak ve huzurlu minimalist", "serene Nordic atmosphere": "dingin İskandinav atmosferi",
+      "warm inviting mood": "sıcak ve davetkar duygu", "clean architectural modernism": "temiz mimari modernizm",
+      "timeless luxury": "zamansız lüks", "crisp geometric balance": "keskin geometrik denge",
+      "moody atmospheric tension": "dramatik atmosferik gerilim", "high-contrast brutalism": "yüksek kontrastlı brütalizm",
+      "melancholic silence": "melankolik sessizlik", "floor-to-ceiling glass windows": "yerden tavana cam pencereler",
+      "cantilevered concrete roof": "konsol beton çatı", "sculptural concrete stair": "heykelsi beton merdiven",
+      "suspended black fireplace": "asılı siyah şömine", "low-profile linen sofa": "alçak profilli keten kanepe",
+      "built-in oak bookshelf": "gömme meşe kütüphane", "wooden terrace lightly dusted with snow": "üzeri hafif karlı ahşap teras",
+      "reflecting infinity pool": "yansıma havuzu", "courtyard olive tree": "avlu zeytin ağacı",
+      "raw architectural concrete": "brüt mimari beton", "honed travertine marble": "honlanmış traverten mermer",
+      "rough natural limestone": "ham doğal kireçtaşı", "warm dark oak wood": "sıcak koyu meşe ahşap",
+      "weathered cedar timber": "eskimiş sedir ahşap", "natural pale ash": "doğal açık dişbudak",
+      "matte black steel framing": "mat siyah çelik çerçeve", "brushed brass accents": "fırçalanmış pirinç detaylar",
+      "raw woven linen": "ham dokuma keten", "golden hour sunlight": "altın saat güneş ışığı",
+      "soft overcast diffused daylight": "yumuşak kapalı gün ışığı", "long diagonal winter shadows": "uzun diyagonal kış gölgeleri",
+      "blue hour twilight": "mavi saat alacakaranlık", "warm amber interior glow": "sıcak kehribar iç mekan ışığı",
+      "subtle fireplace reflections on glass": "camda hafif şömine yansımaları", "light morning mist": "hafif sabah sisi",
+      "wet rain-slicked reflections": "ıslak yağmur yansımaları", "gentle falling snow": "hafif yağan kar",
+      "wide-angle 24mm lens": "geniş açı 24mm lens", "eye-level architectural perspective": "göz hizası mimari perspektif",
+      "straight vertical lines": "düz dikey çizgiler", "35mm natural perspective": "35mm doğal perspektif",
+      "50mm editorial framing": "50mm editoryal kadraj", "balanced rule of thirds": "dengeli üçler kuralı",
+      "low-angle hero perspective": "alçak açı dramatik perspektif", "shallow depth of field": "sığ alan derinliği",
+      "macro texture close-up": "makro doku yakın plan", "realistic architectural photography": "gerçekçi mimari fotoğrafçılık",
+      "Architectural Digest editorial style": "Architectural Digest editoryal tarzı", "natural dynamic range": "doğal dinamik aralık",
+      "35mm film grain": "35mm film greni", "cinematic color grading": "sinematik renk düzenleme",
+      "subtle lens halation": "hafif lens halesi", "clean minimalist 3D render": "temiz minimalist 3D render",
+      "soft global illumination": "yumuşak küresel aydınlatma", "crisp architectural visualization": "net mimari görselleştirme",
+      "muted cool-warm color contrast": "yumuşak soğuk-sıcak renk kontrastı", "earthy neutral tones": "toprak nötr tonlar",
+      "monochrome slate palette": "monokrom arduvaz paleti", "1970s retro modernism": "1970'ler retro modernizm",
+      "contemporary 2020s": "çağdaş 2020'ler", "timeless mid-century": "zamansız mid-century",
+      "deep winter stillness": "derin kış dinginliği", "crisp autumn foliage": "canlı sonbahar yaprakları",
+      "bright spring morning": "aydınlık bahar sabahı"
+    };
+
+    const TR_TO_EN = Object.fromEntries(Object.entries(EN_TO_TR).map(([k, v]) => [v.toLowerCase(), k]));
+    const NEGATIVE_DEFAULT = "blurry, lowres, cartoon, illustration, watermark, text, distorted lines, oversaturated, plastic look, messy architecture";
+
+    function translateText(text, targetLang) {
+      if (!text) return "";
+      let result = text;
+      const dict = targetLang === "tr" ? EN_TO_TR : TR_TO_EN;
+      Object.entries(dict).forEach(([src, dst]) => {
+        const re = new RegExp(src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+        result = result.replace(re, dst);
+      });
+      return result;
+    }
+
+    function getGroupLabel(name) { return currentLang === "en" ? (GROUP_NAME_EN[name] || name) : name; }
+    function getLayerTitle(layer) { return currentLang === "en" ? (LAYER_META_EN[layer.id]?.title || layer.title) : layer.title; }
+    function getLayerSub(layer) { return currentLang === "en" ? (LAYER_META_EN[layer.id]?.sub || layer.sub) : layer.sub; }
+
+    const DEFAULT_LAYERS = [
+      { id: "model", num: 1, title: "Model Tipi", sub: "Çıktı formatını belirler", singleSelect: true,
+        groups: [
+          { id: "closed", name: "Kapalı Kaynak (Negatif Yok)", tags: ["Nano Banana", "Midjourney", "Flux API"] },
+          { id: "open", name: "Açık Kaynak / UIM (Negatif Var)", tags: ["SDXL", "SD 1.5", "Pony", "Flux (Local)"] }
+        ]
+      },
+      { id: "scene", num: 2, title: "Mekan & Konum", sub: "scene",
+        groups: [
+          { id: "nature", name: "Doğa", tags: ["snow-covered pine forest", "mountain cliffside", "quiet lakeside", "desert canyon"] },
+          { id: "city", name: "Şehir", tags: ["rainy Tokyo street", "historic European square", "modern rooftop terrace"] },
+          { id: "interior", name: "İç Mekan", tags: ["minimalist living room", "double-height loft", "warm wooden cafe"] }
+        ]
+      },
+      { id: "style_mood", num: 3, title: "Stil & Duygusal Ton", sub: "style & mood",
+        groups: [
+          { id: "cozy", name: "Sıcak & Huzurlu", tags: ["cozy minimalist", "serene Nordic atmosphere", "warm inviting mood"] },
+          { id: "modern", name: "Minimalist & Modern", tags: ["clean architectural modernism", "timeless luxury", "crisp geometric balance"] },
+          { id: "dramatic", name: "Dramatik & Karanlık", tags: ["moody atmospheric tension", "high-contrast brutalism", "melancholic silence"] }
+        ]
+      },
+      { id: "focal_points", num: 4, title: "Ana Tasarım Öğeleri / Odak Noktaları", sub: "2–4 belirgin öğe",
+        groups: [
+          { id: "arch", name: "Mimari Yapı", tags: ["floor-to-ceiling glass windows", "cantilevered concrete roof", "sculptural concrete stair"] },
+          { id: "furniture", name: "Mobilya", tags: ["suspended black fireplace", "low-profile linen sofa", "built-in oak bookshelf"] },
+          { id: "exterior", name: "Dış Mekan Öğesi", tags: ["wooden terrace lightly dusted with snow", "reflecting infinity pool", "courtyard olive tree"] }
+        ]
+      },
+      { id: "materials", num: 5, title: "Malzeme & Dokular", sub: "materials & textures",
+        groups: [
+          { id: "stone", name: "Taş & Beton", tags: ["raw architectural concrete", "honed travertine marble", "rough natural limestone"] },
+          { id: "wood", name: "Ahşap", tags: ["warm dark oak wood", "weathered cedar timber", "natural pale ash"] },
+          { id: "metal", name: "Metal & Tekstil", tags: ["matte black steel framing", "brushed brass accents", "raw woven linen"] }
+        ]
+      },
+      { id: "lighting", num: 6, title: "Işık Tipi & Atmosfer", sub: "lighting & mood",
+        groups: [
+          { id: "natural", name: "Doğal Gün Işığı", tags: ["golden hour sunlight", "soft overcast diffused daylight", "long diagonal winter shadows"] },
+          { id: "night", name: "Gece & Yapay Işık", tags: ["blue hour twilight", "warm amber interior glow", "subtle fireplace reflections on glass"] },
+          { id: "weather", name: "Hava Olayları", tags: ["light morning mist", "wet rain-slicked reflections", "gentle falling snow"] }
+        ]
+      },
+      { id: "camera", num: 7, title: "Kamera & Perspektif", sub: "camera & lens",
+        groups: [
+          { id: "wide", name: "Geniş Plan", tags: ["wide-angle 24mm lens", "eye-level architectural perspective", "straight vertical lines"] },
+          { id: "std", name: "Standart / Portre", tags: ["35mm natural perspective", "50mm editorial framing", "balanced rule of thirds"] },
+          { id: "detail", name: "Dramatik / Detay", tags: ["low-angle hero perspective", "shallow depth of field", "macro texture close-up"] }
+        ]
+      },
+      { id: "quality", num: 8, title: "Render Kalitesi & Fotoğrafik Stil", sub: "rendering style",
+        groups: [
+          { id: "photo", name: "Gerçekçi Fotoğraf", tags: ["realistic architectural photography", "Architectural Digest editorial style", "natural dynamic range"] },
+          { id: "cinema", name: "Sinematik", tags: ["35mm film grain", "cinematic color grading", "subtle lens halation"] },
+          { id: "render", name: "3D / Eskiz", tags: ["clean minimalist 3D render", "soft global illumination", "crisp architectural visualization"] }
+        ]
+      },
+      { id: "extra", num: 9, title: "Ekstra / Özel Sınıf", sub: "renk, dönem, mevsim vb.",
+        groups: [
+          { id: "color", name: "Renk Paleti", tags: ["muted cool-warm color contrast", "earthy neutral tones", "monochrome slate palette"] },
+          { id: "era", name: "Dönem / Çağ", tags: ["1970s retro modernism", "contemporary 2020s", "timeless mid-century"] },
+          { id: "season", name: "Mevsim", tags: ["deep winter stillness", "crisp autumn foliage", "bright spring morning"] }
+        ]
+      }
+    ];
+
+    const DEFAULT_PRESETS = [
+      {
+        id: "ready_cabin",
+        name: "Kışın Cam Ev / Glass Cabin",
+        date: "Hazır / Preset",
+        activeGroup: { model: "closed", scene: "nature", style_mood: "cozy", focal_points: "arch", materials: "stone", lighting: "night", camera: "wide", quality: "photo", extra: "color" },
+        selectedTags: {
+          model: ["Nano Banana"],
+          scene: ["snow-covered pine forest"],
+          style_mood: ["cozy minimalist"],
+          focal_points: ["floor-to-ceiling glass windows", "suspended black fireplace"],
+          materials: ["raw architectural concrete", "warm dark oak wood"],
+          lighting: ["blue hour twilight", "warm amber interior glow"],
+          camera: ["wide-angle 24mm lens", "eye-level architectural perspective"],
+          quality: ["realistic architectural photography"],
+          extra: ["muted cool-warm color contrast"]
+        },
+        tempInputs: {},
+        customEdits: { en: null, tr: null }
+      },
+      {
+        id: "ready_tokyo",
+        name: "Yağmurlu Tokyo / Rainy Street",
+        date: "Hazır / Preset",
+        activeGroup: { model: "open", scene: "city", style_mood: "dramatic", focal_points: "arch", materials: "metal", lighting: "weather", camera: "std", quality: "cinema", extra: "era" },
+        selectedTags: {
+          model: ["SDXL"],
+          scene: ["rainy Tokyo street"],
+          style_mood: ["moody atmospheric tension"],
+          focal_points: ["floor-to-ceiling glass windows"],
+          materials: ["matte black steel framing"],
+          lighting: ["wet rain-slicked reflections"],
+          camera: ["35mm natural perspective"],
+          quality: ["35mm film grain", "cinematic color grading"],
+          extra: ["contemporary 2020s"]
+        },
+        tempInputs: {},
+        customEdits: { en: null, tr: null }
+      }
+    ];
+
+    const STORAGE_SCHEMA = "uim_prompt_schema_v5";
+    const STORAGE_SAVED = "uim_prompt_saved_v5";
+    const STORAGE_THEME = "uim_prompt_theme_v5";
+    const STORAGE_LANG = "uim_prompt_lang_v5";
+
+    let layers = JSON.parse(localStorage.getItem(STORAGE_SCHEMA)) || DEFAULT_LAYERS;
+    let savedPresets = JSON.parse(localStorage.getItem(STORAGE_SAVED)) || DEFAULT_PRESETS;
+    let activeGroup = {};
+    let selectedTags = {};
+    let tempInputs = {};
+    let currentFormat = "plain";
+    let readyFormat = "plain";
+    let currentLang = localStorage.getItem(STORAGE_LANG) || "tr";
+    let isEditing = false;
+    let customEdits = { en: null, tr: null };
+    let editingPresetId = null;
+    let activeReadyId = null;
+
+    layers.forEach(l => {
+      activeGroup[l.id] = l.groups[0]?.id || null;
+      selectedTags[l.id] = [];
+      tempInputs[l.id] = "";
+    });
+
+    selectedTags.model = ["Nano Banana"];
+    selectedTags.scene = ["snow-covered pine forest"];
+    selectedTags.style_mood = ["cozy minimalist"];
+    selectedTags.focal_points = ["floor-to-ceiling glass windows", "suspended black fireplace"];
+    selectedTags.materials = ["raw architectural concrete", "warm dark oak wood"];
+    selectedTags.lighting = ["blue hour twilight", "warm amber interior glow"];
+    selectedTags.camera = ["wide-angle 24mm lens", "eye-level architectural perspective"];
+    selectedTags.quality = ["realistic architectural photography"];
+    selectedTags.extra = ["muted cool-warm color contrast"];
+
+    function t() { return UI_TEXT[currentLang]; }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1700);
+    }
+
+    function saveSchema() { localStorage.setItem(STORAGE_SCHEMA, JSON.stringify(layers)); }
+    function savePresets() { localStorage.setItem(STORAGE_SAVED, JSON.stringify(savedPresets)); }
+    function clearCustomEdits() { customEdits = { en: null, tr: null }; }
+
+    function applyStaticTranslations() {
+      const dict = t();
+      document.documentElement.lang = currentLang;
+      document.getElementById("appBrand").textContent = dict.brand;
+      document.getElementById("designerText").textContent = dict.designer;
+      document.getElementById("readySub").textContent = dict.readySub;
+      document.getElementById("readyLoadToBuilderBtn").textContent = dict.readyLoadBtn;
+      document.getElementById("themeDarkBtn").textContent = dict.themes.dark;
+      document.getElementById("themeEspressoBtn").textContent = dict.themes.espresso;
+      document.getElementById("themeMinimalBtn").textContent = dict.themes.minimal;
+      document.getElementById("outputTitle").textContent = dict.outputTitle;
+      document.getElementById("negTitle").textContent = dict.negTitle;
+      document.getElementById("readyNegTitle").textContent = dict.negTitle;
+      document.getElementById("copyNegBtn").textContent = dict.copyNeg;
+      document.getElementById("readyCopyNegBtn").textContent = dict.copyNeg;
+      document.getElementById("editToggleBtn").textContent = isEditing ? dict.done : dict.edit;
+      document.getElementById("copyBtn").title = dict.copyTitle;
+      document.getElementById("readyCopyBtn").title = dict.copyTitle;
+      document.getElementById("editNote").textContent = dict.editNote;
+      document.getElementById("fmtPlain").textContent = dict.fmtPlain;
+      document.getElementById("fmtReadable").textContent = dict.fmtReadable;
+      document.getElementById("fmtTags").textContent = dict.fmtTags;
+      document.getElementById("rfmtPlain").textContent = dict.fmtPlain;
+      document.getElementById("rfmtReadable").textContent = dict.fmtReadable;
+      document.getElementById("rfmtTags").textContent = dict.fmtTags;
+      document.getElementById("sidebarTitle").textContent = dict.sidebarTitle;
+      document.getElementById("presetName").placeholder = dict.presetPlaceholder;
+      document.getElementById("saveNewBtn").textContent = dict.save;
+      document.getElementById("updateBtn").textContent = dict.update;
+      document.getElementById("exportBtn").textContent = dict.export;
+      document.getElementById("importBtn").textContent = dict.import;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
+    }
+
+    function isOpenSourceFromState(selTags, actGroup) {
+      const openGroup = layers.find(l => l.id === "model").groups.find(g => g.id === "open");
+      const sel = selTags.model || [];
+      return sel.some(tag => openGroup && openGroup.tags.includes(tag)) || actGroup.model === "open";
+    }
+
+    function formatState(selTags, tmpInputs, actGroup, fmt, lang) {
+      const open = isOpenSourceFromState(selTags, actGroup);
+      const modelSel = (selTags.model || [])[0] || (open ? "SDXL" : "Nano Banana");
+      const contentLayers = layers.filter(l => l.id !== "model");
+      const entries = contentLayers
+        .map(l => {
+          const tags = selTags[l.id] || [];
+          const extra = (tmpInputs[l.id] || "").trim();
+          const parts = [...tags];
+          if (extra) parts.push(extra);
+          const val = translateText(parts.join(", "), lang);
+          return { id: l.id, title: lang === "en" ? (LAYER_META_EN[l.id]?.title || l.title) : l.title, val };
+        })
+        .filter(e => e.val.length > 0);
+
+      let out = "";
+      if (fmt === "plain") out = entries.map(e => e.val).join("\n\n");
+      else if (fmt === "readable") out = entries.map(e => `[${e.title.padEnd(20, " ")}] ${e.val}`).join("\n");
+      else if (fmt === "xml") {
+        out = `<prompt model="${modelSel}" lang="${lang}">\n` +
+          entries.map(e => `  <${e.id}>${e.val}</${e.id}>`).join("\n") +
+          (open ? `\n  <negative>${NEGATIVE_DEFAULT}</negative>` : "") +
+          `\n</prompt>`;
+      } else if (fmt === "json") {
+        const obj = { model: modelSel, lang, positive: {} };
+        entries.forEach(e => { obj.positive[e.id] = e.val; });
+        if (open) obj.negative = NEGATIVE_DEFAULT;
+        out = JSON.stringify(obj, null, 2);
+      } else if (fmt === "yaml") {
+        out = `model: ${modelSel}\nlang: ${lang}\n` +
+          entries.map(e => `${e.id}: ${e.val}`).join("\n") +
+          (open ? `\nnegative: ${NEGATIVE_DEFAULT}` : "");
+      } else if (fmt === "md") {
+        out = `### Prompt (${modelSel} · ${lang.toUpperCase()})\n\n` +
+          entries.map(e => `- **${e.title}:** ${e.val}`).join("\n") +
+          (open ? `\n\n**Negative:** ${NEGATIVE_DEFAULT}` : "");
+      } else if (fmt === "tags") {
+        out = entries.map((e, idx) => idx === 0 ? `(${e.val}:1.1)` : e.val).join(", ");
+      }
+      return { out, open, modelSel };
+    }
+
+    function renderReadyPrompts() {
+      const row = document.getElementById("readyPromptRow");
+      const panel = document.getElementById("readyOutputPanel");
+      const closeBtn = document.getElementById("closeReadyBtn");
+      row.innerHTML = "";
+
+      if (!savedPresets.length) {
+        row.innerHTML = `<span style="font-size:12px;color:var(--text-muted);">${t().readyEmpty}</span>`;
+        panel.style.display = "none";
+        closeBtn.style.display = "none";
+        return;
+      }
+
+      savedPresets.forEach(p => {
+        const btn = document.createElement("button");
+        btn.className = "ready-btn" + (activeReadyId === p.id ? " selected" : "");
+        btn.textContent = p.name;
+        btn.onclick = () => {
+          activeReadyId = activeReadyId === p.id ? null : p.id;
+          renderReadyPrompts();
+        };
+        row.appendChild(btn);
+      });
+
+      const active = savedPresets.find(p => p.id === activeReadyId);
+      if (!active) {
+        panel.style.display = "none";
+        closeBtn.style.display = "none";
+        return;
+      }
+
+      panel.style.display = "block";
+      closeBtn.style.display = "inline-block";
+      const { out, open, modelSel } = formatState(active.selectedTags || {}, active.tempInputs || {}, active.activeGroup || {}, readyFormat, currentLang);
+      const customVal = active.customEdits && active.customEdits[currentLang];
+      document.getElementById("readyOutputTitle").textContent = active.name;
+      document.getElementById("readyModelHint").textContent = open ? t().openHint(modelSel) : t().closedHint(modelSel);
+      document.getElementById("readyNegWrap").style.display = open ? "block" : "none";
+      document.getElementById("readyOutputBox").value = customVal || out || t().emptyPrompt;
+    }
+
+    document.getElementById("closeReadyBtn").onclick = () => {
+      activeReadyId = null;
+      renderReadyPrompts();
+    };
+
+    document.getElementById("readyLoadToBuilderBtn").onclick = () => {
+      const p = savedPresets.find(x => x.id === activeReadyId);
+      if (!p) return;
+      loadPresetIntoBuilder(p);
+    };
+
+    document.querySelectorAll(".fmt-btn[data-rfmt]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".fmt-btn[data-rfmt]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        readyFormat = btn.dataset.rfmt;
+        renderReadyPrompts();
+      };
+    });
+
+    document.getElementById("readyCopyBtn").onclick = () => {
+      navigator.clipboard.writeText(document.getElementById("readyOutputBox").value);
+      showToast(t().toastCopied);
+    };
+    document.getElementById("readyCopyNegBtn").onclick = () => {
+      navigator.clipboard.writeText(document.getElementById("readyNegBox").textContent);
+      showToast(t().toastNegCopied);
+    };
+
+    function buildOutput() {
+      const { out, open, modelSel } = formatState(selectedTags, tempInputs, activeGroup, currentFormat, currentLang);
+      document.getElementById("modelHint").textContent = open ? t().openHint(modelSel) : t().closedHint(modelSel);
+      document.getElementById("negWrap").style.display = open ? "block" : "none";
+      const val = customEdits[currentLang] !== null ? customEdits[currentLang] : out;
+      document.getElementById("outputBox").value = val || t().emptyPrompt;
+    }
+
+    function renderLayers() {
+      const container = document.getElementById("layersContainer");
+      container.innerHTML = "";
+      const dict = t();
+
+      layers.forEach(layer => {
+        const card = document.createElement("div");
+        card.className = "layer-card";
+
+        const head = document.createElement("div");
+        head.className = "layer-head";
+        head.innerHTML = `<div class="layer-title"><span class="layer-num">${layer.num}</span>${getLayerTitle(layer)}<span class="layer-sub">(${getLayerSub(layer)})</span></div>`;
+        card.appendChild(head);
+
+        const groupRow = document.createElement("div");
+        groupRow.className = "chip-row";
+
+        layer.groups.forEach(g => {
+          const btn = document.createElement("button");
+          btn.className = "group-btn" + (activeGroup[layer.id] === g.id ? " active" : "");
+          btn.textContent = getGroupLabel(g.name);
+          btn.onclick = () => { activeGroup[layer.id] = g.id; renderLayers(); buildOutput(); };
+
+          const edit = document.createElement("span");
+          edit.className = "icon-btn";
+          edit.title = dict.editGroupTitle;
+          edit.textContent = "✎";
+          edit.onclick = (ev) => {
+            ev.stopPropagation();
+            const next = prompt(dict.promptEditGroup, g.name);
+            if (next && next.trim()) { g.name = next.trim(); saveSchema(); renderLayers(); }
+          };
+          btn.appendChild(edit);
+
+          const del = document.createElement("span");
+          del.className = "icon-btn del";
+          del.title = dict.delGroupTitle;
+          del.textContent = "×";
+          del.onclick = (ev) => {
+            ev.stopPropagation();
+            if (layer.groups.length <= 1) { showToast(dict.toastMinGroup); return; }
+            if (!confirm(dict.confirmDelGroup(getGroupLabel(g.name)))) return;
+            layer.groups = layer.groups.filter(x => x.id !== g.id);
+            selectedTags[layer.id] = (selectedTags[layer.id] || []).filter(tag => !g.tags.includes(tag));
+            if (activeGroup[layer.id] === g.id) activeGroup[layer.id] = layer.groups[0].id;
+            clearCustomEdits();
+            saveSchema();
+            renderLayers();
+            buildOutput();
+            showToast(dict.toastGroupDeleted);
+          };
+          btn.appendChild(del);
+          groupRow.appendChild(btn);
+        });
+
+        const addGrpBtn = document.createElement("button");
+        addGrpBtn.className = "add-btn";
+        addGrpBtn.textContent = dict.addGroup;
+        addGrpBtn.onclick = () => {
+          const name = prompt(dict.promptNewGroup(getLayerTitle(layer)));
+          if (name && name.trim()) {
+            const id = "g_" + Date.now();
+            layer.groups.push({ id, name: name.trim(), tags: [] });
+            activeGroup[layer.id] = id;
+            saveSchema();
+            renderLayers();
+          }
+        };
+        groupRow.appendChild(addGrpBtn);
+        card.appendChild(groupRow);
+
+        const currentGrp = layer.groups.find(g => g.id === activeGroup[layer.id]) || layer.groups[0];
+        if (currentGrp) {
+          const tagRow = document.createElement("div");
+          tagRow.className = "chip-row";
+
+          currentGrp.tags.forEach(tag => {
+            const isSel = (selectedTags[layer.id] || []).includes(tag);
+            const tBtn = document.createElement("button");
+            tBtn.className = "tag-btn" + (isSel ? " selected" : "");
+            tBtn.textContent = currentLang === "tr" ? translateText(tag, "tr") : tag;
+            tBtn.onclick = () => {
+              if (layer.singleSelect) selectedTags[layer.id] = [tag];
+              else {
+                const arr = selectedTags[layer.id] || [];
+                selectedTags[layer.id] = isSel ? arr.filter(x => x !== tag) : [...arr, tag];
+              }
+              clearCustomEdits();
+              renderLayers();
+              buildOutput();
+            };
+
+            const delTag = document.createElement("span");
+            delTag.className = "icon-btn del";
+            delTag.title = dict.delTagTitle;
+            delTag.textContent = "×";
+            delTag.onclick = (ev) => {
+              ev.stopPropagation();
+              currentGrp.tags = currentGrp.tags.filter(x => x !== tag);
+              selectedTags[layer.id] = (selectedTags[layer.id] || []).filter(x => x !== tag);
+              clearCustomEdits();
+              saveSchema();
+              renderLayers();
+              buildOutput();
+              showToast(dict.toastTagDeleted);
+            };
+            tBtn.appendChild(delTag);
+            tagRow.appendChild(tBtn);
+          });
+
+          const addTagBtn = document.createElement("button");
+          addTagBtn.className = "add-btn";
+          addTagBtn.textContent = "+";
+          addTagBtn.title = dict.addTagTitle;
+          addTagBtn.onclick = () => {
+            const val = prompt(dict.promptNewTag(getGroupLabel(currentGrp.name)));
+            if (val && val.trim() && !currentGrp.tags.includes(val.trim())) {
+              currentGrp.tags.push(val.trim());
+              selectedTags[layer.id] = layer.singleSelect ? [val.trim()] : [...(selectedTags[layer.id] || []), val.trim()];
+              clearCustomEdits();
+              saveSchema();
+              renderLayers();
+              buildOutput();
+            }
+          };
+          tagRow.appendChild(addTagBtn);
+          card.appendChild(tagRow);
+        }
+
+        const input = document.createElement("input");
+        input.className = "temp-input";
+        input.placeholder = dict.placeholder;
+        input.value = tempInputs[layer.id] || "";
+        input.oninput = (e) => { tempInputs[layer.id] = e.target.value; clearCustomEdits(); buildOutput(); };
+        card.appendChild(input);
+        container.appendChild(card);
+      });
+    }
+
+    function loadPresetIntoBuilder(p) {
+      selectedTags = JSON.parse(JSON.stringify(p.selectedTags || {}));
+      tempInputs = JSON.parse(JSON.stringify(p.tempInputs || {}));
+      activeGroup = JSON.parse(JSON.stringify(p.activeGroup || {}));
+      customEdits = p.customEdits ? JSON.parse(JSON.stringify(p.customEdits)) : { en: null, tr: null };
+      document.getElementById("presetName").value = p.name;
+      editingPresetId = p.id;
+      document.getElementById("updateBtn").style.display = "inline-block";
+      renderLayers();
+      buildOutput();
+      showToast(t().toastLoaded);
+    }
+
+    function renderSaved() {
+      const list = document.getElementById("savedList");
+      const dict = t();
+      list.innerHTML = "";
+      if (!savedPresets.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">${dict.noSaved}</div>`;
+        return;
+      }
+      savedPresets.forEach(p => {
+        const el = document.createElement("div");
+        el.className = "saved-item";
+        el.innerHTML = `
+          <div class="saved-item-info">
+            <div class="saved-item-title" title="${p.name}">${p.name}</div>
+            <div class="saved-item-meta">${p.date}</div>
+          </div>
+          <div class="saved-actions">
+            <button class="saved-icon-btn" data-load="${p.id}" title="${dict.load}" aria-label="${dict.load}">↙</button>
+            <button class="saved-icon-btn" data-rename="${p.id}" title="${dict.rename}" aria-label="${dict.rename}">✎</button>
+            <button class="saved-icon-btn" data-share="${p.id}" title="${dict.share}" aria-label="${dict.share}">↗</button>
+            <button class="saved-icon-btn del" data-del="${p.id}" title="${dict.del}" aria-label="${dict.del}">🗑</button>
+          </div>
+        `;
+        el.querySelector("[data-load]").onclick = () => loadPresetIntoBuilder(p);
+        el.querySelector("[data-rename]").onclick = () => {
+          const next = prompt(dict.promptRenamePreset, p.name);
+          if (next && next.trim()) {
+            p.name = next.trim();
+            p.date = new Date().toLocaleString(currentLang === "tr" ? "tr-TR" : "en-US");
+            savePresets();
+            renderSaved();
+            renderReadyPrompts();
+            showToast(dict.toastRenamed);
+          }
+        };
+        el.querySelector("[data-share]").onclick = async () => {
+          const shareText = JSON.stringify(p, null, 2);
+          try {
+            if (navigator.share) await navigator.share({ title: p.name, text: shareText });
+            else { await navigator.clipboard.writeText(shareText); showToast(dict.toastShared); }
+          } catch {
+            await navigator.clipboard.writeText(shareText);
+            showToast(dict.toastShared);
+          }
+        };
+        el.querySelector("[data-del]").onclick = () => {
+          if (!confirm(dict.confirmDelPreset(p.name))) return;
+          savedPresets = savedPresets.filter(x => x.id !== p.id);
+          savePresets();
+          if (editingPresetId === p.id) { editingPresetId = null; document.getElementById("updateBtn").style.display = "none"; }
+          if (activeReadyId === p.id) activeReadyId = null;
+          renderSaved();
+          renderReadyPrompts();
+          showToast(dict.toastDeleted);
+        };
+        list.appendChild(el);
+      });
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(STORAGE_LANG, lang);
+      applyStaticTranslations();
+      renderReadyPrompts();
+      renderLayers();
+      renderSaved();
+      buildOutput();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.onclick = () => { if (btn.dataset.lang !== currentLang) setLanguage(btn.dataset.lang); };
+    });
+
+    const outputBox = document.getElementById("outputBox");
+    const editToggleBtn = document.getElementById("editToggleBtn");
+    const editNote = document.getElementById("editNote");
+
+    editToggleBtn.onclick = () => {
+      isEditing = !isEditing;
+      outputBox.readOnly = !isEditing;
+      outputBox.classList.toggle("editing", isEditing);
+      editNote.classList.toggle("show", isEditing);
+      editToggleBtn.textContent = isEditing ? t().done : t().edit;
+      if (isEditing) outputBox.focus();
+    };
+
+    outputBox.addEventListener("input", () => {
+      if (!isEditing) return;
+      const val = outputBox.value;
+      customEdits[currentLang] = val;
+      const otherLang = currentLang === "tr" ? "en" : "tr";
+      customEdits[otherLang] = translateText(val, otherLang);
+    });
+
+    document.querySelectorAll(".fmt-btn[data-fmt]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".fmt-btn[data-fmt]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFormat = btn.dataset.fmt;
+        clearCustomEdits();
+        buildOutput();
+      };
+    });
+
+    document.getElementById("copyBtn").onclick = () => { navigator.clipboard.writeText(outputBox.value); showToast(t().toastCopied); };
+    document.getElementById("copyNegBtn").onclick = () => { navigator.clipboard.writeText(document.getElementById("negBox").textContent); showToast(t().toastNegCopied); };
+
+    document.getElementById("saveNewBtn").onclick = () => {
+      const name = document.getElementById("presetName").value.trim() || `Prompt ${savedPresets.length + 1}`;
+      savedPresets.unshift({
+        id: "p_" + Date.now(), name,
+        date: new Date().toLocaleString(currentLang === "tr" ? "tr-TR" : "en-US"),
+        selectedTags: JSON.parse(JSON.stringify(selectedTags)),
+        tempInputs: JSON.parse(JSON.stringify(tempInputs)),
+        activeGroup: JSON.parse(JSON.stringify(activeGroup)),
+        customEdits: JSON.parse(JSON.stringify(customEdits))
+      });
+      savePresets();
+      renderSaved();
+      renderReadyPrompts();
+      showToast(t().toastSaved);
+    };
+
+    document.getElementById("updateBtn").onclick = () => {
+      if (!editingPresetId) return;
+      const idx = savedPresets.findIndex(x => x.id === editingPresetId);
+      if (idx === -1) return;
+      savedPresets[idx] = {
+        ...savedPresets[idx],
+        name: document.getElementById("presetName").value.trim() || savedPresets[idx].name,
+        date: new Date().toLocaleString(currentLang === "tr" ? "tr-TR" : "en-US"),
+        selectedTags: JSON.parse(JSON.stringify(selectedTags)),
+        tempInputs: JSON.parse(JSON.stringify(tempInputs)),
+        activeGroup: JSON.parse(JSON.stringify(activeGroup)),
+        customEdits: JSON.parse(JSON.stringify(customEdits))
+      };
+      savePresets();
+      renderSaved();
+      renderReadyPrompts();
+      showToast(t().toastUpdated);
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const payload = { version: "1.0", exportedAt: new Date().toISOString(), layers, savedPresets };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "uim-prompt-library.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t().toastExported);
+    };
+
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.layers)) { layers = data.layers; saveSchema(); }
+          if (Array.isArray(data.savedPresets)) {
+            const existingIds = new Set(savedPresets.map(p => p.id));
+            savedPresets = [...data.savedPresets.filter(p => !existingIds.has(p.id)), ...savedPresets];
+            savePresets();
+          }
+          renderReadyPrompts();
+          renderLayers();
+          renderSaved();
+          buildOutput();
+          showToast(t().toastImported);
+        } catch {
+          alert(t().invalidJson);
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    };
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_THEME, theme);
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.setTheme === theme));
+    }
+    document.querySelectorAll(".theme-btn").forEach(b => b.onclick = () => setTheme(b.dataset.setTheme));
+    setTheme(localStorage.getItem(STORAGE_THEME) || "dark");
+
+    setLanguage(currentLang);
+  </script>
+</body>
+</html>
